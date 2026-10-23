@@ -46,9 +46,14 @@ export default function Dialog(props) {
         closedialog(false);
       }
     };
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') closedialog(false);
+    };
     window.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEscape);
     return () => {
       window.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEscape);
     };
   }, [closedialog]);
 
@@ -65,15 +70,16 @@ export default function Dialog(props) {
     let daysinmonth1V = daysinmonth2(monthfordisplay, yearfordisplay);
     console.log(daysinmonth1V, 'daysinmonth');
 
-    let testweeks = getWeeksInMonth(monthfordisplay, yearfordisplay);
-    console.log(testweeks, 'testweeks');
+    // weekstartssunday has to reach both calls: it decides which day each row
+    // begins on, not just the headings CalendarView prints.
+    let testweeks = getWeeksInMonth(monthfordisplay, yearfordisplay, weekstartssunday);
 
     let mergedArray = [];
 
     let looptestweeks = testweeks.map((week, index) => {
       let weeknumberhere = week.weeknumber;
       let weekyearhere = week.year;
-      let arrayofdates = makearrayofdatesfromWeek(weeknumberhere, weekyearhere, monthfordisplay, monthname);
+      let arrayofdates = makearrayofdatesfromWeek(weeknumberhere, weekyearhere, monthfordisplay, monthname, weekstartssunday);
       mergedArray = [...mergedArray, ...arrayofdates];
       console.log(arrayofdates, 'arrayofdates');
 
@@ -82,7 +88,7 @@ export default function Dialog(props) {
     });
     console.log(mergedArray, 'mergedArray');
     setAllweeksdates(mergedArray);
-  }, [monthfordisplay, yearfordisplay]);
+  }, [monthfordisplay, yearfordisplay, weekstartssunday]);
 
 
   //. FORM DISPLAYED YEAR - SET FUTURE/PAST YEAR

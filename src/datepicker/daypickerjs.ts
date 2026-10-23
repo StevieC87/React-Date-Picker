@@ -1,6 +1,4 @@
 export function getmonthnumber(date: string): string {
-  console.log(date, "date in getmonthnumber");
-  console.log(typeof date, "typeof date in getmonthnumber");
   let month = date.slice(5, 7);
   return month;
 }
@@ -10,20 +8,12 @@ export function getmonthname(month: number, year: number): string {
   //   let month = date.slice(5, 7);
   //  let year = date.slice(0, 4);
   if (month && year) {
-    console.log(month, "month in getmonthname111");
-    console.log(typeof month, "typeof month in getmonthname");
     let monthinno = parseInt(month);
-    console.log(monthinno, "monthinno in getmonthname");
-    console.log(year, "year in getmonthname");
-    console.log(typeof year, "typeof year in getmonthname");
     let yearinno = parseInt(year);
-
-    console.log(yearinno, "yearinno in getmonthname");
     let monthname = new Date(yearinno, monthinno - 1).toLocaleString(
       "default",
       { month: "long" }
     );
-    console.log(monthname, "monthname in getmonthname3333");
     return monthname;
   } else {
     return;
@@ -38,8 +28,6 @@ export function daysinmonth2(month: string, year: string): number {
   let yearinno = parseInt(year);
 
   let daysinmonth1 = new Date(yearinno, monthinno, 0).getDate();
-  console.log(daysinmonth1, "daysinmonth1 in daysinmonth1");
-  console.log(typeof daysinmonth1, "typeof daysinmonth1 in daysinmonth1");
   return daysinmonth1;
 }
 export function getdayofweek(date: string): number {
@@ -56,8 +44,6 @@ export function getdayofweek(date: string): number {
 }
 
 export function getdayname(dayofweek: number): string {
-  console.log(dayofweek, "dayofweek in getdayname");
-  console.log(typeof dayofweek, "typeof dayofweek in getdayname");
   let days = [
     "Sunday",
     "Monday",
@@ -71,209 +57,100 @@ export function getdayname(dayofweek: number): string {
   return dayname;
 }
 
-export function getWeeksInMonth(month: string, year: string): number[] {
-  // Create a date object for the first and last day of the month
-  console.log(month, "month in getWeeksInMonth");
-  console.log(typeof month, "typeof month in getWeeksInMonth");
-  console.log(year, "year in getWeeksInMonth");
-  let monthinno = parseInt(month);
-  let yearinno = parseInt(year);
-  let firstDay = new Date(yearinno, monthinno - 1, 1);
-  console.log(firstDay, "firstDay in getWeeksInMonth");
-  let lastDay = new Date(yearinno, monthinno, 0);
-  console.log(lastDay, "lastDay in getWeeksInMonth");
+const DAY_MS = 86400000;
 
-  // Function to calculate the week number of a date
-  function getWeekNumber(d) {
-    d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-    let yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-    let weekNo = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+// Monday (in UTC) of a given ISO week. 4 January is always in ISO week 1.
+function isoWeekStartUTC(year: number, week: number): number {
+  const jan4 = Date.UTC(year, 0, 4);
+  const jan4Dow = (new Date(jan4).getUTCDay() + 6) % 7; // Mon = 0
+  return jan4 - jan4Dow * DAY_MS + (week - 1) * 7 * DAY_MS;
+}
 
-    //if less than 10 i want to add 0 before
-    /*         if (weekNo < 10) {
-            weekNo = '0' + weekNo;
-        } */
-    return weekNo;
-  }
-
-  // Get the week number for the first and last day of the month
-  let firstWeek = getWeekNumber(firstDay);
-  console.log(firstWeek, "firstWeek in getWdeeksInMonth");
-  let lastWeek = getWeekNumber(lastDay);
-  console.log(lastWeek, "lastWeek in getWeeksInMonth");
-
-  // Return an array of the weeks
-  let weeks = [];
-  let weekobject = {
-    weeknumber: 0,
-    year: 0,
+// The ISO week number and week-year a UTC timestamp falls in. The week-year is
+// not always the calendar year: 1 January 2027 belongs to week 53 of 2026.
+function isoWeekOfUTC(ms: number): WeekInfo {
+  const dow = (new Date(ms).getUTCDay() + 6) % 7; // Mon = 0
+  const thursday = ms + (3 - dow) * DAY_MS;
+  const weekYear = new Date(thursday).getUTCFullYear();
+  return {
+    weeknumber: Math.round((thursday - isoWeekStartUTC(weekYear, 1)) / (7 * DAY_MS)) + 1,
+    year: weekYear,
   };
-  let lastweektoloop;
-
-  //WAIT I WAS THINKING ABOUT FOR GOING BACK, DUNNO FI TAHT WILL AFFECT GOING FORWARD LOGIC
-  if (lastWeek < firstWeek) {
-    let lastpossibleweek = 52;
-    let difference = lastpossibleweek - firstWeek; //e.g. 4
-
-    //push first week first
-    let firstweekobject = {
-      weeknumber: firstWeek,
-      year: yearinno,
-    };
-    weeks.push(firstweekobject);
-    for (let i = 1; i <= difference; i++) {
-      weekobject = {
-        weeknumber: firstWeek + i,
-        year: yearinno,
-      };
-      weeks.push(weekobject);
-    }
-    //and for the weeks in the new year
-
-    for (let i = 1; i <= lastWeek; i++) {
-      weekobject = {
-        weeknumber: i,
-        year: yearinno + 1,
-      };
-      weeks.push(weekobject);
-    }
-
-    //so if e.g. first week is 52, difference will be 0.
-    //if first week is 51, difference will be 1
-    //last week could be e.g. week 5.
-    //first we add the last one or two weeks to the array  e.g. 51 and 52,
-    //then we add the ones from 1 to to the last week
-
-    //first loop through weeks, add them if below last possible week
-
-    let beforelastweek = 52; //last week to loop - for the loop - last week of year
-    lastweektoloop = beforelastweek;
-
-    /*   weekobject = {
-            weeknumber: lastWeek, //.toString()
-            year: yearinno + 1
-        }
-        weeks.push(weekobject); */
-    console.log(lastweektoloop, "lastweektoloop in getWeeksInMonth");
-  } else {
-    lastweektoloop = lastWeek;
-
-    if (lastWeek)
-      for (let i = firstWeek; i <= lastweektoloop; i++) {
-        let i2 = i; // / .toString()
-        if (i < 10) {
-          i2 = 0 + i;
-        }
-        weekobject = {
-          weeknumber: i2,
-          year: yearinno,
-        };
-        //  weeks.push(i2);
-        weeks.push(weekobject);
-        if (lastWeek < firstWeek) {
-          const indexOfWeek1 = weeks.findIndex(
-            (element) => element.weeknumber === 1
-          );
-
-          // If found, move this element to the end of the array
-          if (indexOfWeek1 !== -1) {
-            const [week1] = weeks.splice(indexOfWeek1, 1);
-            weeks.push(week1);
-          }
-        }
-      }
-    console.log(weeks, "weeks in getWeeksInMonth");
-  }
-  return weeks;
 }
+
+// The first day of the display row a timestamp sits in.
+function rowStartUTC(ms: number, weekstartssunday: boolean): number {
+  const offset = weekstartssunday ? 0 : 1;
+  return ms - ((new Date(ms).getUTCDay() - offset + 7) % 7) * DAY_MS;
+}
+
+/**
+ * The weeks a month's calendar needs, as { weeknumber, year } pairs.
+ *
+ * Everything here is UTC integer arithmetic. The previous version walked local
+ * Date objects and read them back with toISOString(), which shifted the whole
+ * grid by one column in any timezone at or behind UTC and lost or duplicated a
+ * day across a DST change. It also had a hard-coded "last week is 52", so a
+ * January whose first days belong to week 53 of the previous year — January
+ * 2027 and January 2028 — produced the weeks of the *following* year and
+ * rendered a month with none of its own days in it.
+ */
+export function getWeeksInMonth(
+    month: string | number,
+    year: string | number,
+    weekstartssunday: boolean = false
+): WeekInfo[] {
+    const monthinno = parseInt(month as string, 10);
+    const yearinno = parseInt(year as string, 10);
+
+    const firstDay = Date.UTC(yearinno, monthinno - 1, 1);
+    const lastDay = Date.UTC(yearinno, monthinno, 0);
+
+    const firstRow = rowStartUTC(firstDay, weekstartssunday);
+    const lastRow = rowStartUTC(lastDay, weekstartssunday);
+
+    const weeks: WeekInfo[] = [];
+    for (let ms = firstRow; ms <= lastRow; ms += 7 * DAY_MS) {
+        // A Sunday-start row is identified by the ISO week of the Monday after it,
+        // so makearrayofdatesfromWeek can rebuild exactly the same seven days.
+        weeks.push(isoWeekOfUTC(weekstartssunday ? ms + DAY_MS : ms));
+    }
+    return weeks;
+}
+
+/**
+ * The seven days of one week, as YYYY-MM-DD strings. Pass the same
+ * `weekstartssunday` that getWeeksInMonth was given.
+ */
 export function makearrayofdatesfromWeek(
-  weeknumber: string,
-  year: string,
-  monthnumber: string,
-  monthname: string,
-  weekstartssunday: boolean = false
-): any[] {
-  console.log(weeknumber, "weeknumber333");
-  console.log(year, "year333");
-  console.log(monthnumber, "monthnumber333"); //monthnumber here is not js so jan is 01,
-  //TODO monthnumer maybe make it js so -1 so e.g. 0 for jan, but may be relied on somehwere else - and change it
-  console.log(monthname, "monthname333");
+    weeknumber: string | number,
+    year: string | number,
+    monthnumber: string | number,
+    monthname: string,
+    weekstartssunday: boolean = false
+): WeekdayInfo[] {
+    const weeknumber1 = parseInt(weeknumber as string, 10);
+    const yearinno = parseInt(year as string, 10);
 
-  let yearinno = parseInt(year);
-  let weeknumber1 = parseInt(weeknumber);
-  let monthinno = parseInt(monthnumber);
-  console.log(monthinno, "monthinnomonthinno");
-  console.log(yearinno, "yearinnoyearinno");
-  console.log(weeknumber1, "weeknumber1weeknumber1");
-
-  let weekdays = [];
-
-  //get first day of weeknumber
-  //  let firstdayofweek = new Date(year, 0, 1 + (weeknumber1 - 1) * 7);
-
-  // Example Usage:
-  const firstdayofweek = getDateFromWeekNumber(yearinno, weeknumber1);
-
-  console.log(firstdayofweek.toDateString()); // Outputs the date of the first day of the given week number
-  console.log("firstdayofweek", firstdayofweek);
-
-  //for loop
-  for (let i = 1; i < 8; i++) {
-    let currentday1 = new Date(firstdayofweek);
-    //add days to firstdayofweek
-    //DEDUCT ONE DAY HERE
-    //let currentday = currentday1.setDate(firstdayofweek.getDate() + i - 1);
-    let currentday;
-    //IF American style
+    let start = isoWeekStartUTC(yearinno, weeknumber1);
     if (weekstartssunday) {
-      currentday = currentday1.setDate(firstdayofweek.getDate() + i - 1);
-    } else {
-      currentday = currentday1.setDate(firstdayofweek.getDate() + i);
+        start -= DAY_MS; // the Sunday before that Monday
     }
 
-    let currentdayclean = new Date(currentday);
+    const weekdays: WeekdayInfo[] = [];
+    for (let i = 0; i < 7; i++) {
+        const ms = start + i * DAY_MS;
+        const currentdayclean = new Date(ms);
+        const cleanyes = currentdayclean.toISOString().slice(0, 10);
 
-    //to yyyy-mm-dd
-    let cleanyes = currentdayclean.toISOString().slice(0, 10);
-    let monthclean = cleanyes.slice(5, 7);
-    let yearclean = cleanyes.slice(0, 4);
-
-    console.log(cleanyes, "cleanyes");
-
-    let dateobj = {
-      datetxt: cleanyes,
-      dateobj: currentdayclean,
-      monthname: getmonthname(monthclean, yearclean),
-      monthnumber: getmonthnumber(cleanyes),
-    };
-
-    weekdays.push(dateobj);
-  }
-  console.log(weekdays, "weekdays6666");
-  return weekdays;
-}
-
-//HERE U GIVE YEAR, WEEK NUMBER AND RETURNS 'date object' - works'
-function getDateFromWeekNumber(year: number, weekNumber: number): Date {
-  // Create a new date object representing January 1st of the given year
-  const januaryFirst = new Date(year, 0, 1);
-
-  // Calculate the number of days to add to January 1st
-  // Get the day of the week for January 1st (0-6, where 0 is Sunday and 6 is Saturday)
-  let dayOfWeek = januaryFirst.getDay();
-  // Adjust to make Monday the first day of the week
-  dayOfWeek = dayOfWeek === 0 ? 7 : dayOfWeek;
-  // Calculate the offset to the first Monday of the year
-  const firstMondayOfYear = dayOfWeek > 4 ? 8 - dayOfWeek : 1 - dayOfWeek;
-  // Calculate the number of days from the first Monday to the specified week
-  // Subtract 1 from weekNumber because we start counting weeks from 1
-  const daysToAdd = (weekNumber - 1) * 7 + firstMondayOfYear;
-
-  // Add the calculated number of days to January 1st
-  januaryFirst.setDate(januaryFirst.getDate() + daysToAdd);
-
-  return januaryFirst;
+        weekdays.push({
+            datetxt: cleanyes,
+            dateobj: currentdayclean,
+            monthname: getmonthname(cleanyes.slice(5, 7), cleanyes.slice(0, 4)),
+            monthnumber: getmonthnumber(cleanyes),
+        });
+    }
+    return weekdays;
 }
 
 export function convertDMY2YMD(date: string): string {
@@ -371,7 +248,6 @@ export function convertYMD2DMY(date: string): string {
     let month = datearray[1];
     let day = datearray[2];
     let newdate = `${day}-${month}-${year}`;
-    console.log(newdate, "newdatenewdate123");
     return newdate;
   } else {
     return "";

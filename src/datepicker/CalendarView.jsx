@@ -44,6 +44,20 @@ export default function CalendarView({
         //  setSelecteddate2(day); // i think this is just to show currently selected date in the daylong maybe - not sure
       }
     } else if (multipleprop === 'range') {
+      // A range restored from outside arrives as selectedateArray with nothing in
+      // selectedRANGEArray. Without this, the first click after that extended the
+      // old range instead of starting a new one, leaving both on screen at once.
+      const hasHydratedRange =
+        selectedRANGEArray.length === 0 && selectedateArray.length > 0;
+
+      if (hasHydratedRange) {
+        setRangestartDate(day);
+        setRangeendDate('');
+        setSelecteddateArray([]);
+        setSelectedRANGEArray([day]);
+        return;
+      }
+
       if (selectedRANGEArray.length === 0) {
         setRangestartDate(day)
       }
