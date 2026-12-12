@@ -1,22 +1,34 @@
+type WeekInfo = {
+  weeknumber: number;
+  year: number;
+};
+
+type WeekdayInfo = {
+  datetxt: string;
+  dateobj: Date;
+  monthname: string;
+  monthnumber: string;
+};
+
 export function getmonthnumber(date: string): string {
   let month = date.slice(5, 7);
   return month;
 }
 
-export function getmonthname(month: number, year: number): string {
+export function getmonthname(month: string | number, year: string | number): string {
   //  console.log(date, 'date in getmonthname')
   //   let month = date.slice(5, 7);
   //  let year = date.slice(0, 4);
   if (month && year) {
-    let monthinno = parseInt(month);
-    let yearinno = parseInt(year);
+    let monthinno = parseInt(month as string, 10);
+    let yearinno = parseInt(year as string, 10);
     let monthname = new Date(yearinno, monthinno - 1).toLocaleString(
       "default",
       { month: "long" }
     );
     return monthname;
   } else {
-    return;
+    return "";
   }
 }
 export function daysinmonth2(month: string, year: string): number {
@@ -190,14 +202,14 @@ export function convertDMY2YMDarray(datearray: string[]): string[] {
     }
     return newdatearray;
   } else {
-    return "";
+    return [];
   }
 }
 
 export function convertMDY2YMDarray(datearray: string[]): string[] {
   if (datearray.length > 0) {
     let count = datearray.length;
-    let newdatearray = [];
+    let newdatearray: string[] = [];
 
     for (let i = 0; i < count; i++) {
       let date = datearray[i];
@@ -206,7 +218,7 @@ export function convertMDY2YMDarray(datearray: string[]): string[] {
     }
     return newdatearray;
   } else {
-    return "";
+    return [];
   }
 }
 
@@ -270,7 +282,7 @@ export function convertYMD2MDY(date: string) {
       datearray.length > 0
     ) {
       let count = datearray.length;
-      let newdatearray = [];
+      let newdatearray: string[] = [];
 
       for(let i = 0; i < count; i++) {
         let date = datearray[i];
@@ -290,7 +302,7 @@ export function convertYMD2MDY(date: string) {
       datearray.length > 0
     ) {
       let count = datearray.length;
-      let newdatearray = [];
+      let newdatearray: string[] = [];
 
       for(let i = 0; i < count; i++) {
         let date = datearray[i];
