@@ -62,13 +62,10 @@ export default function Dialog(props) {
   //! THIS RETURNS IN THE SYSTEM FORMAT YYYY-MM-DD
   //! takes in month, and year -> RETURS ARRAY OF days to display 
   useEffect(() => {
-    console.log('month OR YEAR for display CHANGED', monthfordisplay, yearfordisplay);
     let getmonthnameV = getmonthname(monthfordisplay, yearfordisplay);
     setMonthname(getmonthnameV);
-    console.log(getmonthnameV, 'getmonthnamev');
 
     let daysinmonth1V = daysinmonth2(monthfordisplay, yearfordisplay);
-    console.log(daysinmonth1V, 'daysinmonth');
 
     // weekstartssunday has to reach both calls: it decides which day each row
     // begins on, not just the headings CalendarView prints.
@@ -81,12 +78,10 @@ export default function Dialog(props) {
       let weekyearhere = week.year;
       let arrayofdates = makearrayofdatesfromWeek(weeknumberhere, weekyearhere, monthfordisplay, monthname, weekstartssunday);
       mergedArray = [...mergedArray, ...arrayofdates];
-      console.log(arrayofdates, 'arrayofdates');
 
 
       return arrayofdates;
     });
-    console.log(mergedArray, 'mergedArray');
     setAllweeksdates(mergedArray);
   }, [monthfordisplay, yearfordisplay, weekstartssunday]);
 
@@ -101,7 +96,6 @@ export default function Dialog(props) {
     for (let i = yearsbefore; i <= yearsafter; i++) {
       yearsarray.push(i);
     }
-    console.log(yearsarray, 'yearsarray');
     setYearsArray(yearsarray);
   }, [yearfordisplay]);
 

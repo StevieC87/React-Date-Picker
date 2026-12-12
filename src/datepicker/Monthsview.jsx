@@ -3,7 +3,6 @@ export default function MonthsView(props) {
 
   const { setMonthfordisplay, setShowmonth } = props;
   const changemonthclick = (monthnumber) => {
-    console.log(monthnumber, 'monthnumber');
     setMonthfordisplay(monthnumber);
     setShowmonth(false);
   };

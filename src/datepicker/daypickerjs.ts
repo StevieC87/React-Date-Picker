@@ -33,7 +33,6 @@ export function getmonthname(month: string | number, year: string | number): str
 }
 export function daysinmonth2(month: string, year: string): number {
   /*   console.log(date, 'date in daysinmonth1')
-    console.log(typeof date, 'typeof date in daysinmonth1')
     let month = date.slice(5, 7); */
   let monthinno = parseInt(month);
   // let year = date.slice(0, 4);

@@ -10,40 +10,29 @@ export default function Topdiv({
   setShowYears
 }) {
   const changemonth = (currentmonthnum, previousnext, yearfordisplay22) => {
-    console.log('changing month');
     let cmonth = currentmonthnum;
-    console.log(cmonth, 'cmonth');
     let cmonthnumber = cmonth;
     let cmonthnumberinjs = cmonthnumber;
-    console.log(cmonthnumberinjs, 'cmonthnumberinjsFORNOWNOTTRUE');
     let newmonth;
 
     if (previousnext === 'previous') {
-      console.log('going to previous month');
       if (cmonthnumberinjs === 1) {
         newmonth = 12;
         let newyear1 = yearfordisplay22 - 1;
         setMonthfordisplay(newmonth);
         setYearfordisplay(newyear1);
-        console.log(newyear1, 'newyear1');
-        console.log(typeof newyear1, 'newyear1 typeof');
       } else {
         newmonth = cmonthnumberinjs - 1;
         setMonthfordisplay(newmonth);
       }
     } else if (previousnext === 'next') {
-      console.log('going to next month');
       if (cmonthnumberinjs === 12) {
         newmonth = 1;
         let newyear1 = yearfordisplay22 + 1;
-        console.log(newyear1, 'newyear1');
-        console.log(typeof newyear1, 'newyear1 typeof');
         setYearfordisplay(newyear1);
         setMonthfordisplay(newmonth);
       } else {
-        console.log('next, not 12');
         newmonth = cmonthnumberinjs + 1;
-        console.log(newmonth, 'newmonth');
         setMonthfordisplay(newmonth);
       }
     }

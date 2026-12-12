@@ -23,7 +23,6 @@ export default function CalendarView({
 }) {
 
   const onclickdate = (e, day) => {
-    console.log(allweeksdates, 'allweeksdates123123');
     //! WE RECEIVE DATE format in default : YYYY-MM-DD
     if (!multipleprop) { //if single date option
 
@@ -38,7 +37,6 @@ export default function CalendarView({
         onDateChange(newarray);
       }
       else {
-        console.log('multiple');
         setSelecteddateArray([...selectedateArray, day]);
         onDateChange([...selectedateArray, day]);
         //  setSelecteddate2(day); // i think this is just to show currently selected date in the daylong maybe - not sure

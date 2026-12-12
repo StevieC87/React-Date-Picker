@@ -1,16 +1,21 @@
-# REACT DATEPICKER INSTRUCTIONS
+# React Date Picker
 
-## 1. Copy the `datepicker/` Folder
+A date picker for React: pick one date, several dates, or a range. The week can start on
+Monday or Sunday. No dependencies besides React (17 or later).
 
-Copy the `datepicker/` folder from `src`.
+## 1. Install
+
+```sh
+npm install datepickerreactjs
+```
 
 ---
 
 ## 2. Import in Your File
 
 ```js
-import Datepicker from "./datepicker/Datepicker.jsx";
-import "./datepicker/Datepicker.css";
+import Datepicker from "datepickerreactjs";
+import "datepickerreactjs/style.css";
 import { useState } from "react";
 ```
 
@@ -48,6 +53,13 @@ import { useState } from "react";
 
 ## 5. Callback Function
 
+What `onDateChange` gives you depends on the mode:
+
+- **Single:** one date as a string, `"2026-03-14"`.
+- **Multiple:** an array of every date picked.
+- **Range:** an array of **every day** from the first to the last, oldest first, not
+  just the two ends. Picking the same day twice gives an array of that one day.
+
 ```js
 const handleDateChange = (newdate) => {
   if (typeof newdate === "object") {
@@ -78,7 +90,6 @@ You can set it the week to start on Sunday or Monday by setting true/false to th
   }
   multipleprop={multiple}
   format="DDMMYYYY"
-  displaya=""
   weekstartssunday={false}
 />
 ```
@@ -89,9 +100,8 @@ You can set it the week to start on Sunday or Monday by setting true/false to th
 
 ```jsx
 import { useState } from "react";
-import "./App.css";
-import Datepicker from "./datepicker/Datepicker.jsx";
-import "./datepicker/Datepicker.css";
+import Datepicker from "datepickerreactjs";
+import "datepickerreactjs/style.css";
 
 function App() {
   const [multiple, setMultiple] = useState("range"); // "yes" or "range" for multiple selection, empty string for single date
@@ -117,8 +127,7 @@ function App() {
         }
         multipleprop={multiple}
         format="DDMMYYYY"
-        displaya=""
-        weekstartssunday={false}
+              weekstartssunday={false}
       />
     </>
   );
@@ -126,3 +135,15 @@ function App() {
 
 export default App;
 ```
+
+---
+
+## Without npm
+
+You can copy the `src/datepicker/` folder into your project instead and import
+`./datepicker/Datepicker.jsx` and `./datepicker/Datepicker.css`. `daypickerjs.ts` in it is
+TypeScript, so your build tool must compile `.ts` files (Vite and Next.js both do).
+
+## Licence
+
+MIT

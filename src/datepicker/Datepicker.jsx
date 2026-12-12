@@ -58,20 +58,13 @@ const Datepicker = React.forwardRef((props, ref) => {
     let getmonthnumberV;
 
     if (dateprop) {
-      console.log('dateprop', dateprop)
       datetouse = dateprop;
-      console.warn('dateprop yes',)
       if (typeof dateprop == 'object') {
-        console.log('dateprop is AN OBJECT')
-        console.log(dateprop.length, 'dateprop.length')
-        console.log(dateprop, 'dateprop')
         if (dateprop.length == 0) {
 
-          console.log('object no length PROP DATES MULTIPLE ^&&&')
           let todaydate1 = new Date(); //example: 2021-05-05T10:00:00.000Z
           let todaydateforsure = todaydate1.toISOString().slice(0, 10); // example: 2021-05-05
 
-          console.log(todaydateforsure, 'todaydateforsurexx');
           datetouse = todaydateforsure;
 
 
@@ -79,21 +72,17 @@ const Datepicker = React.forwardRef((props, ref) => {
         else {
           setSelecteddateArray(dateprop);
           datetouse = dateprop[0]; //use first date in array
-          console.log(datetouse, 'datetouse from dateprop array')
         }
 
       }
       else if (typeof dateprop == 'string') {
-        console.log('dateprop is A STRING')
         datetouse = dateprop;
         setDatepropPassed(true);
       }
 
     }
     else if (!dateprop) {
-      console.warn('no dateprop')
       if (selecteddate2) {
-        console.log('selecteddate2HEREHERE', selecteddate2)
 
 
         datetouse = selecteddate2
@@ -101,27 +90,22 @@ const Datepicker = React.forwardRef((props, ref) => {
       else if (!selecteddate2) {
         let todaydate1 = new Date(); //example: 2021-05-05T10:00:00.000Z
         let todaydateforsure = todaydate1.toISOString().slice(0, 10); // example: 2021-05-05
-        console.log(todaydateforsure, 'todaydateforsurexx');
         datetouse = todaydateforsure;
       }
     }
 
-    console.log('initial date', datetouse)
     //|get month and year from date
     monthfromdate1 = datetouse.slice(5, 7); //e.g. 07d
     yearfromdate1 = datetouse.slice(0, 4); // e.g. 2024
 
     let monthtonumber = parseInt(monthfromdate1);
-    console.log(monthtonumber, 'monthtonumber')
     let yeartonumber = parseInt(yearfromdate1);
-    console.log(yeartonumber, 'yeartonumber')
 
     setMonthfordisplay(monthtonumber);
     setYearfordisplay(yeartonumber);
     getmonthnumberV = getmonthnumber(datetouse); //  e.g. 12
     getdayofweekV = getdayofweek(datetouse); //e.g. 1
     getdaynameV = getdayname(getdayofweekV); //e.g. monday
-    console.log(getdaynameV, 'getdayname');
 
   }, [selecteddate2, dateprop])
 
@@ -162,37 +146,32 @@ const Datepicker = React.forwardRef((props, ref) => {
       }
       else {
 
-        let geteverydaybetween = (startDate, endDate) => {
-          let start = new Date(startDate);
-          let end = new Date(endDate);
+        // "YYYY-MM-DD" parses as UTC midnight, so step it in UTC too: stepping
+        // in local time skips or repeats a day where the clocks change.
+        let everyday = (from, to) => {
           let dateArray = [];
-          let currentDate = start;
-          if (start < end) {
-
+          let currentDate = new Date(from);
+          let end = new Date(to);
+          while (currentDate <= end) {
+            dateArray.push(currentDate.toISOString().slice(0, 10)); // Format as YYYY-MM-DD
+            currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+          }
+          return dateArray;
+        }
+        let geteverydaybetween = (startDate, endDate) => {
+          if (startDate < endDate) {
             setRangestartDate(firstdate);
             setRangeendDate(enddate);
-            while (currentDate <= end) {
-              dateArray.push(currentDate.toISOString().slice(0, 10)); // Format as YYYY-MM-DD
-              currentDate.setDate(currentDate.getDate() + 1);
-            }
-            return dateArray;
+            return everyday(startDate, endDate);
           }
-          else if (start > end) {
+          else if (startDate > endDate) {
             setRangestartDate(enddate);
             setRangeendDate(firstdate);
-            while (currentDate >= end) {
-              dateArray.push(currentDate.toISOString().slice(0, 10)); // Format as YYYY-MM-DD
-              currentDate.setDate(currentDate.getDate() - 1);
-
-              //sort array by date old to new
-              dateArray.sort((a, b) => new Date(a) - new Date(b));
-            }
-            return dateArray;
+            return everyday(endDate, startDate);
           }
 
         }
         let alldatesbetween = geteverydaybetween(firstdate, enddate);
-        console.log(alldatesbetween, 'alldatesbetween')
         setSelecteddateArray(alldatesbetween);
         onDateChange(alldatesbetween);
       }
@@ -204,7 +183,6 @@ const Datepicker = React.forwardRef((props, ref) => {
 
   const selectedarrayformattedforuserpreferences = (datesarray) => {
     let formatit = datesarray.map(date => {
-      console.log(date, 'date123123')
       return convertFromSystemFormattodesiredformat(format, date);
     });
 
@@ -213,7 +191,6 @@ const Datepicker = React.forwardRef((props, ref) => {
 
   //, this is for the INPUT - for display according to user prefrences - but statea always stays system format yyyy-mm-dd
   const Whattoshow = () => {
-    console.log(selectedateArray, 'selectedateArrayselectedateArray')
     if (!multipleprop) {
       return selecteddate2 ? convertFromSystemFormattodesiredformat(format, selecteddate2) : '';
     }
@@ -221,7 +198,6 @@ const Datepicker = React.forwardRef((props, ref) => {
 
       if (selectedateArray && selectedateArray.length > 0) {
         let formattearray = selectedarrayformattedforuserpreferences(selectedateArray);
-        console.log(formattearray, 'formattearray')
         return formattearray.join(', ');
       }
 
@@ -236,24 +212,17 @@ const Datepicker = React.forwardRef((props, ref) => {
         if (selectedateArray.length === 1) {
           let formattedfirstdate = convertFromSystemFormattodesiredformat(format, selectedateArray[0]);
 
-          console.log(formattedfirstdate, 'formattedfirstdate')
-          console.log(formattedlastdate, 'formattedlastdate')
 
           return formattedfirstdate;
         }
         else {
 
-          console.log(formattedfirstdate, 'formattedfirstdate1')
-          console.log(formattedlastdate, 'formattedlastdate2')
-          console.log(selectedateArray, 'formattedselectedateArray')
           return `${formattedfirstdate} - ${formattedlastdate}`;
         }
         /* else if (selectedateArray[0] === selectedateArray[1]) {
         //   alert('single day selected');
         let formattedfirstdate = convertFromSystemFormattodesiredformat(format, selectedateArray[0]);
         let formattedlastdate = convertFromSystemFormattodesiredformat(format, selectedateArray[1]);
-        console.log(formattedfirstdate, 'formattedfirstdate')
-        console.log(formattedlastdate, 'formattedlastdate')
 
         return formattedfirstdate;
       } */
@@ -281,7 +250,6 @@ const Datepicker = React.forwardRef((props, ref) => {
             aria-label="Datepicker" onClick={() => setIsOpen(true)}
             // onChange={e => onchangeinput(e)}
             onChange={() => {
-              console.log('donothign')
             }}
           />
           <svg
